@@ -2,6 +2,7 @@ import { detectDependencies } from "./sandpackUtils";
 
 export async function exportProjectZip(project) {
     if (!project) return;
+
     try {
         const JSZip = (await import("jszip")).default;
         const { saveAs } = await import("file-saver");
@@ -10,10 +11,15 @@ export async function exportProjectZip(project) {
 
         // Normalize files and detect dependencies from import statements
         const fileMap = {};
+
         for (const [path, content] of Object.entries(project.files)) {
-            const fileCode = typeof content === "string" ? content : content?.content || "";
+            const fileCode = typeof content === "string"
+                ? content
+                : content?.content || "";
+
             fileMap[path] = fileCode;
         }
+
         const detectedDeps = detectDependencies(fileMap);
 
         // Add package.json
@@ -21,20 +27,25 @@ export async function exportProjectZip(project) {
             "package.json",
             JSON.stringify(
                 {
-                    name: (project.name || "my-website").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                    name: (project.name || "my-website")
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-"),
                     private: true,
                     version: "0.1.0",
                     type: "module",
+
                     scripts: {
                         dev: "vite",
                         build: "vite build",
                         preview: "vite preview",
                     },
+
                     dependencies: {
                         react: "^18.2.0",
                         "react-dom": "^18.2.0",
                         ...detectedDeps,
                     },
+
                     devDependencies: {
                         "@vitejs/plugin-react": "^4.2.0",
                         vite: "^5.0.0",
@@ -104,13 +115,21 @@ createRoot(document.getElementById('root')).render(<App />);
 
         // Add project files
         for (const [path, content] of Object.entries(fileMap)) {
-            const cleanPath = path.startsWith("/") ? path.slice(1) : path;
+            const cleanPath = path.startsWith("/")
+                ? path.slice(1)
+                : path;
+
             zip.file(`src/${cleanPath}`, content);
         }
 
         const blob = await zip.generateAsync({ type: "blob" });
-        const fileName = `${(project.name || "website").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.zip`;
+
+        const fileName = `${(project.name || "website")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")}.zip`;
+
         saveAs(blob, fileName);
+
     } catch (error) {
         console.error("Export project error:", error);
     }

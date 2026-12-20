@@ -7,13 +7,16 @@ export function detectDependencies(files) {
     const filePaths = Object.keys(files);
 
     const isLocalFileOrFolder = (pkgName) => {
-        const name = pkgName.startsWith("@/") ? pkgName.substring(2) : pkgName;
+        const name = pkgName.startsWith("@/")
+            ? pkgName.substring(2)
+            : pkgName;
+
         return (
             pkgName.startsWith("@/") ||
             pkgName === "@" ||
-            filePaths.some(p => 
-                p === `/${name}` || 
-                p.startsWith(`/${name}/`) || 
+            filePaths.some(p =>
+                p === `/${name}` ||
+                p.startsWith(`/${name}/`) ||
                 p.replace(/\.[^/.]+$/, "") === `/${name}`
             )
         );
@@ -21,6 +24,7 @@ export function detectDependencies(files) {
 
     const importRegex = /from\s+['"]([^./][^'"]*)['"]/g;
     let match;
+
     while ((match = importRegex.exec(allCode)) !== null) {
         const rawImport = match[1];
 
@@ -34,5 +38,6 @@ export function detectDependencies(files) {
             deps[pkg] = "latest";
         }
     }
+
     return deps;
 }
