@@ -7,27 +7,23 @@ import FullPagePreview from '../components/FullPagePreview'
 import { useAppContext } from '../context/AppContext'
 
 const PreviewPage = () => {
-
   const { id } = useParams()
+  const {activeProject: project, loadingActiveProject: loading, loadProject} = useAppContext()
 
-  const {
-    activeProject: project,
-    loadingActiveProject: loading,
-    loadProject
-  } = useAppContext()
-
-  useEffect(() => {
-    if (id) {
+  useEffect(()=>{
+    if(id){
       loadProject(id)
     }
-  }, [id])
+    
+  },[id])
 
-  if (loading || !project) {
+  if(loading || !project) {
     return <Loading />
   }
 
+
   return (
-    <FullPagePreview files={project.files} />
+    <FullPagePreview files={project.files}/>
   )
 }
 
